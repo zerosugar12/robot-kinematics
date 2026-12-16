@@ -17,6 +17,18 @@ def integrate_pose(x: float, y: float, theta: float, v: float, w: float, dt: flo
     return x, y, theta
 
 
+def saturate(v_left: float, v_right: float, v_max: float) -> tuple[float, float]:
+    """Skalakan kedua roda secara proporsional agar tidak melebihi v_max.
+
+    Rasio kiri/kanan dipertahankan sehingga arah belok robot tidak berubah.
+    """
+    peak = max(abs(v_left), abs(v_right))
+    if peak <= v_max:
+        return v_left, v_right
+    k = v_max / peak
+    return v_left * k, v_right * k
+
+
 def inverse(v: float, w: float, wheel_base: float) -> tuple[float, float]:
     """Kecepatan v (m/s) dan w (rad/s) -> kecepatan roda kiri dan kanan (m/s)."""
     v_left = v - w * wheel_base / 2.0
