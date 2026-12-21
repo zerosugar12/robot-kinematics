@@ -42,8 +42,8 @@ pytest -v
 
 - Collaborator: `cheryll1007` (B) dan `mikhashintiaa` (C).
 - Ruleset `lindungi-main` aktif: semua perubahan ke `main` wajib melalui Pull Request, minimal 1 approval, status check `test (3.10)` dan `test (3.12)` harus lulus, dan force push diblokir.
-- Issue terbaru: Issue #2 (B) dan Issue #3 (C) berstatus terbuka dan menunggu penyelesaian melalui branch masing-masing.
-- Implementasi dasar `inverse()`, `saturate()`, dan `odometry_from_ticks()` sudah tersedia di `main` dari rilis `v1.0.0` dan `v1.1.0`. Karena itu B dan C tidak boleh menyalin ulang fungsi yang sudah ada; langkah selanjutnya adalah melengkapi validasi dan pengujian melalui branch serta Pull Request agar Issue #2 dan #3 selesai lewat alur review yang benar.
+- Issue terbaru: Issue #2 sudah selesai dan **Closed** melalui PR #9 (validasi `wheel_base` pada `inverse()` sudah di-merge ke `main`). Issue #3 (C) masih terbuka dan siap dikerjakan.
+- Implementasi dasar `inverse()`, `saturate()`, dan `odometry_from_ticks()` sudah tersedia di `main` dari rilis `v1.0.0` dan `v1.1.0`, ditambah validasi `wheel_base` dari Issue #2. Karena itu C tidak boleh menyalin ulang fungsi yang sudah ada; langkah selanjutnya adalah melengkapi pengujian saturasi melalui branch serta Pull Request agar Issue #3 selesai lewat alur review yang benar.
 
 ## Panduan Umum Anggota B dan C
 
@@ -227,6 +227,8 @@ Menyelesaikan Issue #3 dengan memastikan fungsi `saturate()` menskalakan kecepat
 
 ### 1. Siapkan branch
 
+PR B (Issue #2) sudah di-merge ke `main`, sehingga `main` sudah memuat validasi `wheel_base` dan 9 test. C langsung mulai dari `main` terbaru tanpa perlu menunggu atau menyelesaikan konflik.
+
 ```bash
 git switch main
 git pull
@@ -294,6 +296,8 @@ def saturate(v_left: float, v_right: float, v_max: float) -> tuple[float, float]
 
 def inverse(v: float, w: float, wheel_base: float) -> tuple[float, float]:
     """Kecepatan v (m/s) dan w (rad/s) -> kecepatan roda kiri dan kanan (m/s)."""
+    if wheel_base <= 0:
+        raise ValueError("wheel_base harus lebih besar dari 0")
     v_left = v - w * wheel_base / 2.0
     v_right = v + w * wheel_base / 2.0
     return v_left, v_right
@@ -377,6 +381,8 @@ def saturate(v_left: float, v_right: float, v_max: float) -> tuple[float, float]
 
 def inverse(v: float, w: float, wheel_base: float) -> tuple[float, float]:
     """Kecepatan v (m/s) dan w (rad/s) -> kecepatan roda kiri dan kanan (m/s)."""
+    if wheel_base <= 0:
+        raise ValueError("wheel_base harus lebih besar dari 0")
     v_left = v - w * wheel_base / 2.0
     v_right = v + w * wheel_base / 2.0
     return v_left, v_right
@@ -402,16 +408,16 @@ def odometry_from_ticks(
     return d, dtheta
 EOF
 ruff check .
-pytest -q                       # 10 passed sebelum PR B di-merge
+pytest -q                       # 11 passed
 git commit -am "fix(kin): hapus import tidak terpakai"
 git push
 ```
 
 CI akan berjalan ulang otomatis dan menjadi hijau.
 
-### 5. Sinkronkan branch setelah PR B di-merge
+### 5. Sinkronisasi jika `main` berubah (opsional)
 
-Setelah PR B di-merge ke `main`, jalankan:
+Karena PR B sudah di-merge sebelum C mulai, langkah ini tidak wajib dilakukan. Jalankan hanya jika `main` berubah lagi selama C mengerjakan branch:
 
 ```bash
 git fetch origin
