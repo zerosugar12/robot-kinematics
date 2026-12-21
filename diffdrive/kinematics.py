@@ -1,5 +1,3 @@
-import os
-
 """Kinematika robot differential drive."""
 import math
 
