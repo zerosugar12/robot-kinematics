@@ -31,6 +31,8 @@ def saturate(v_left: float, v_right: float, v_max: float) -> tuple[float, float]
 
 def inverse(v: float, w: float, wheel_base: float) -> tuple[float, float]:
     """Kecepatan v (m/s) dan w (rad/s) -> kecepatan roda kiri dan kanan (m/s)."""
+    if wheel_base <= 0:
+        raise ValueError("wheel_base harus lebih besar dari 0")
     v_left = v - w * wheel_base / 2.0
     v_right = v + w * wheel_base / 2.0
     return v_left, v_right
