@@ -70,3 +70,14 @@ def test_odometri_tanpa_pergerakan():
 def test_inverse_wheel_base_tidak_valid():
     with pytest.raises(ValueError):
         inverse(0.4, 0.8, 0.0)
+
+
+def test_saturasi_tidak_mengubah_jika_di_bawah_batas():
+    vl, vr = saturate(0.3, 0.6, 0.8)
+    assert (vl, vr) == (pytest.approx(0.3), pytest.approx(0.6))
+
+
+def test_saturasi_arah_negatif():
+    vl, vr = saturate(-0.5, -1.0, 0.8)
+    assert vr == pytest.approx(-0.8)
+    assert vl / vr == pytest.approx(0.5)
