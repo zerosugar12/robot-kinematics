@@ -65,3 +65,8 @@ def test_odometri_berbelok():
 def test_odometri_tanpa_pergerakan():
     d, dtheta = odometry_from_ticks(0, 0, 1000, 0.05, L)
     assert (d, dtheta) == (pytest.approx(0.0), pytest.approx(0.0))
+
+
+def test_inverse_wheel_base_tidak_valid():
+    with pytest.raises(ValueError):
+        inverse(0.4, 0.8, 0.0)
